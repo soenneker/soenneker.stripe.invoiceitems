@@ -1,8 +1,7 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Kiota.Abstractions;
 using Soenneker.Stripe.Client;
 using Soenneker.Stripe.Client.Abstract;
 using Soenneker.Stripe.OpenApiClient.Models;
@@ -15,7 +14,7 @@ public sealed class StripeInvoiceItemsUtil(IStripeClientUtil client) : IStripeIn
     public async ValueTask<Invoiceitem> Create(PostInvoiceitemsXWwwFormUrlencodedRequest options, StripeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
         var api = await client.Get(cancellationToken);
-        return await api.V1.Invoiceitems.PostAsync(options, c => requestOptions?.Apply(c.Headers), cancellationToken)
+        return await api.V1.Invoiceitems.PostAsync(options, GetHeaders(requestOptions), cancellationToken)
             ?? throw new InvalidOperationException("Stripe returned an empty response.");
     }
 
@@ -29,14 +28,14 @@ public sealed class StripeInvoiceItemsUtil(IStripeClientUtil client) : IStripeIn
     public async ValueTask<Invoiceitem> Update(string id, PostInvoiceitemsInvoiceitemXWwwFormUrlencodedRequest options, StripeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
         var api = await client.Get(cancellationToken);
-        return await api.V1.Invoiceitems[id].PostAsync(options, c => requestOptions?.Apply(c.Headers), cancellationToken)
+        return await api.V1.Invoiceitems[id].PostAsync(options, GetHeaders(requestOptions), cancellationToken)
             ?? throw new InvalidOperationException("Stripe returned an empty response.");
     }
 
     public async ValueTask<DeletedInvoiceitem> Delete(string id, DeleteInvoiceitemsInvoiceitemXWwwFormUrlencodedRequest options, StripeRequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
     {
         var api = await client.Get(cancellationToken);
-        return await api.V1.Invoiceitems[id].DeleteAsync(options, c => requestOptions?.Apply(c.Headers), cancellationToken)
+        return await api.V1.Invoiceitems[id].DeleteAsync(options, GetHeaders(requestOptions), cancellationToken)
             ?? throw new InvalidOperationException("Stripe returned an empty response.");
     }
 
@@ -46,6 +45,14 @@ public sealed class StripeInvoiceItemsUtil(IStripeClientUtil client) : IStripeIn
         return await api.V1.Invoiceitems.GetAsync(c => { c.QueryParameters = options; requestOptions?.Apply(c.Headers); }, cancellationToken)
             ?? throw new InvalidOperationException("Stripe returned an empty response.");
     }
+
+    private static Action<RequestConfiguration<DefaultQueryParameters>>? GetHeaders(StripeRequestOptions? options) =>
+        options is null || (string.IsNullOrWhiteSpace(options.IdempotencyKey) && string.IsNullOrWhiteSpace(options.StripeAccount))
+            ? null
+            : ConfigureHeaders(options);
+
+    private static Action<RequestConfiguration<DefaultQueryParameters>> ConfigureHeaders(StripeRequestOptions options) =>
+        config => options.Apply(config.Headers);
 
     public void Dispose() { }
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

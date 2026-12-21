@@ -96,7 +96,7 @@ public interface IStripeInvoiceItemsUtil : IDisposable, IAsyncDisposable
     /// A <see cref="CancellationToken"/> to cancel the operation.
     /// </param>
     /// <returns>
-    /// The deleted <see cref="Invoiceitem"/>.
+    /// The deleted <see cref="DeletedInvoiceitem"/>.
     /// </returns>
     ValueTask<DeletedInvoiceitem> Delete(string invoiceItemId, DeleteInvoiceitemsInvoiceitemXWwwFormUrlencodedRequest deleteOptions, StripeRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default);
@@ -114,7 +114,7 @@ public interface IStripeInvoiceItemsUtil : IDisposable, IAsyncDisposable
     /// A <see cref="CancellationToken"/> to cancel the operation.
     /// </param>
     /// <returns>
-    /// A <see cref="StripeList{Invoiceitem}"/> containing the matching invoice items.
+    /// A <see cref="InvoicesItemsList"/> containing the matching invoice items.
     /// </returns>
     ValueTask<InvoicesItemsList> List(Soenneker.Stripe.OpenApiClient.V1.Invoiceitems.InvoiceitemsRequestBuilder.InvoiceitemsRequestBuilderGetQueryParameters options, StripeRequestOptions? requestOptions = null,
         CancellationToken cancellationToken = default);
